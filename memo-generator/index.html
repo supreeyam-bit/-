@@ -86,10 +86,9 @@
   .memo .title img { position: absolute; left: 0; bottom: 0; height: 15mm; }
   .memo .title img.garuda { width: 15.2mm; height: 17.1mm; }
   .memo .title h3 { margin: 0; font-size: calc(29pt * var(--s)); font-weight: 700; line-height: 1; }
-  .memo .ln { display: flex; align-items: baseline; }
+  .memo .ln { display: block; }   /* ข้อความยาวตัดบรรทัดกลับไปชิดขอบซ้าย เหมือนในไฟล์ Word */
   .memo .ln b { font-size: calc(20pt * var(--s)); white-space: nowrap; margin-right: .4em; }
   .memo .ln .v { white-space: pre-wrap; }
-  .memo .ln .dots { flex: 1; border-bottom: 1.2px dotted #000; margin: 0 .3em; min-width: 1em; transform: translateY(-.25em); }
   .memo .half { display: flex; }
   .memo .half > div { flex: 1; min-width: 0; }
   .memo .to { margin-top: 3mm; }
@@ -604,10 +603,10 @@ function memoHtml(d) {
   const signLine = d.signDate ? `<div>ลงชื่อ ...........................................</div>` : "";
   return `
     <div class="title">${state.logo ? `<img src="${state.logo.url}" alt=""${state.logo === GARUDA ? ' class="garuda"' : ""}>` : ""}<h3>บันทึกข้อความ</h3></div>
-    <div class="ln"><b>ส่วนราชการ</b><span class="v">${v(d.agency)}</span><span class="dots"></span></div>
+    <div class="ln"><b>ส่วนราชการ</b><span class="v">${v(d.agency)}</span></div>
     <div class="half">
-      <div class="ln"><b>ที่</b><span class="v">${v(d.ref)}</span><span class="dots"></span></div>
-      <div class="ln"><b>วันที่</b><span class="v">${v(d.date)}</span><span class="dots"></span></div>
+      <div class="ln"><b>ที่</b><span class="v">${v(d.ref)}</span></div>
+      <div class="ln"><b>วันที่</b><span class="v">${v(d.date)}</span></div>
     </div>
     <div class="ln"><b>เรื่อง</b><span class="v">${v(d.subject)}</span></div>
     <div class="to">เรียน&nbsp;&nbsp;${v(d.to, "...")}</div>
@@ -753,10 +752,11 @@ function memoDocxChildren(d) {
       spacing: { after: 120 },
       children: [...(state.logo ? [img(state.logo, 15)] : []), tab(), run("บันทึกข้อความ", 29, true)],
     }),
-    new Paragraph({ tabStops: [dotsTo(W)], children: [run("ส่วนราชการ", 20, true), run("  " + d.agency), tab()] }),
+    // ไม่มีเส้นจุดต่อท้าย ส่วนราชการ / ที่ / วันที่ (ตามแบบของโรงเรียน) แต่ "วันที่" ยังเริ่มที่กึ่งกลางหน้า
+    new Paragraph({ children: [run("ส่วนราชการ", 20, true), run("  " + d.agency)] }),
     new Paragraph({
-      tabStops: [dotsTo(HALF, TabStopType.LEFT), dotsTo(W)],
-      children: [run("ที่", 20, true), run("  " + d.ref), tab(), run("วันที่", 20, true), run("  " + d.date), tab()],
+      tabStops: [{ type: TabStopType.LEFT, position: HALF }],
+      children: [run("ที่", 20, true), run("  " + d.ref), tab(), run("วันที่", 20, true), run("  " + d.date)],
     }),
     new Paragraph({ children: [run("เรื่อง", 20, true), run("  " + d.subject)] }),
     new Paragraph({ spacing: { before: 120 }, children: [run("เรียน  " + d.to)] }),
