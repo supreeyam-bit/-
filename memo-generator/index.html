@@ -234,7 +234,7 @@
         <label for="itemMode">รูปแบบรายการ</label>
         <select id="itemMode" name="itemMode">
           <option value="amount">กรอกจำนวนเงินแต่ละรายการ</option>
-          <option value="daily">จำนวนวัน × วันละ ... บาท (เช่น อาหารกลางวัน)</option>
+          <option value="daily">จำนวนวัน × จำนวนคน × บาทต่อคน (อาหารกลางวัน/อาหารเสริม)</option>
         </select>
         <div id="items"></div>
         <button type="button" class="small" id="addItem" style="margin-top:8px">+ เพิ่มรายการ</button>
@@ -379,7 +379,7 @@ const TEMPLATES = [
     signDate: true, useApproval: true, account: "อุดหนุน" },
   { name: "ขอเบิกเงินอาหารกลางวัน", subject: "ขอเบิกถอนเงิน",
     body: "ด้วยเจ้าหน้าที่การเงิน{โรงเรียน} มีความประสงค์ขอเบิกเงินอุดหนุนจากบัญชี{ธนาคาร} ชื่อบัญชี{ชื่อบัญชี} เลขที่บัญชี {เลขบัญชี} เพื่อจ่ายเงินตามรายละเอียด ดังนี้\nจึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ",
-    useItems: true, itemMode: "daily", items: [{ desc: "", days: "", rate: "" }],
+    useItems: true, itemMode: "daily", items: [{ desc: "", days: "", count: "", each: "" }],
     signDate: true, useApproval: true, account: "อาหารกลางวัน" },
   { name: "รายงานผลการดำเนินงาน", subject: "รายงานผลการดำเนินงาน",
     body: "ตามที่ ได้มอบหมายให้ข้าพเจ้าดำเนินการ เมื่อวันที่ นั้น\nบัดนี้ การดำเนินการดังกล่าวได้เสร็จสิ้นแล้ว ผลการดำเนินงานปรากฏดังนี้\nจึงเรียนมาเพื่อโปรดทราบ" },
@@ -506,21 +506,25 @@ function prepare(raw) {
   if (raw.useItems) {
     const daily = raw.itemMode === "daily";
     const rows = itemRows(raw);
-    const amountOf = (it) => (daily ? parseAmount(it.days) * parseAmount(it.rate)
-      : isPerson(it) ? parseAmount(it.count) * parseAmount(it.each) : parseAmount(it.amount));
+    const kind = (it) => kindOf(raw.itemMode, it);
+    const amountOf = (it) => (kind(it) === "perday" ? perDay(it).amount
+      : kind(it) === "person" ? parseAmount(it.count) * parseAmount(it.each) : parseAmount(it.amount));
     const total = rows.reduce((s, it) => s + (amountOf(it) || 0), 0);
     d.items = {
       daily,
       rows: rows.map((it, i) => {
         const amt = amountOf(it);
         let desc = (it.desc || "").trim();
-        const person = !daily && isPerson(it);
-        // word joiner กันไม่ให้ "(๒๑x๑,๓๒๓)" หรือ "๑,๕๐๐" ถูกตัดกลางตัวเลข (ตัวเลขไทยถูกตัดคำเหมือนตัวอักษรไทย)
+        const person = kind(it) === "person";
+        // word joiner กันไม่ให้ "(๔๙x๒๗)" หรือ "๑,๕๐๐" ถูกตัดกลางตัวเลข (ตัวเลขไทยถูกตัดคำเหมือนตัวอักษรไทย)
         const keep = (t) => Array.from(t).join("\u2060");
         let calc = "";
-        if (daily) {
-          const days = num(parseAmount(it.days) || 0), rate = num(parseAmount(it.rate) || 0);
-          desc = [desc, `จำนวน ${keep(days)} วัน วันละ ${keep(rate)} บาท ${keep(`(${days}x${rate})`)}`].filter(Boolean).join(" ");
+        if (kind(it) === "perday") {
+          // "จำนวน ๒๑ วัน วันละ ๑,๓๒๓ บาท (๔๙x๒๗)" = วัน × (คน × บาทต่อคน) ตามแบบบันทึกของโรงเรียน
+          const p = perDay(it), days = num(p.days || 0), rate = num(p.rate || 0);
+          const paren = p.split ? `(${num(p.count)}x${num(p.each)})` : `(${days}x${rate})`;
+          calc = `${keepTogether(`จำนวน ${days} วัน`)} ${keepTogether(`วันละ ${rate} บาท`)} ${keep(paren)}`;
+          if (daily) { desc = [desc, calc].filter(Boolean).join(" "); calc = ""; }
         } else if (person) {
           // ตัดบรรทัดได้เฉพาะระหว่าง "จำนวน X คน" กับ "คนละ Y บาท"
           calc = `${keepTogether(`จำนวน ${num(parseAmount(it.count) || 0)} คน`)} ${keepTogether(`คนละ ${num(parseAmount(it.each) || 0)} บาท`)}`;
@@ -530,7 +534,7 @@ function prepare(raw) {
         // ในไฟล์ Word ให้ "ประเภทเงิน..." อยู่ติดกันทั้งก้อน (word joiner ระหว่างกลุ่มอักษร ไม่แทรกกลางสระ/วรรณยุกต์)
         if (!daily) desc = [desc, calc, keepTogether(type)].filter(Boolean).join(" ");
         return { no: T(`${i + 1}.`), desc: T(desc), name: T(name), calc: T(calc), type: T(type),
-                 label: daily || person ? "รวม" : "จำนวน", amount: isNaN(amt) ? "" : T(money(amt)) };
+                 label: kind(it) === "lump" ? "จำนวน" : "รวม", amount: isNaN(amt) ? "" : T(money(amt)) };
       }),
       totalLabel: daily ? "รวมเงินที่ขอเบิกครั้งนี้ทั้งสิ้น" : "รวมเป็นเงิน",
       total: T(money(total)), words: bahtText(total),
@@ -540,19 +544,34 @@ function prepare(raw) {
 }
 /** แถวรายการที่มีข้อมูล (ข้ามแถวว่าง) */
 function itemRows(raw) {
-  const keys = raw.itemMode === "daily" ? ["desc", "days", "rate"] : ["desc", "type", "amount", "count", "each"];
+  const keys = raw.itemMode === "daily" ? ["desc", "days", "rate", "count", "each"] : ["desc", "type", "amount", "count", "each", "days", "rate"];
   return (raw.items || []).filter((it) => keys.some((k) => (it[k] || "").trim()));
 }
 /** แถวแบบ "จำนวน X คน คนละ Y บาท" */
 const isPerson = (it) => it.unit === "person";
+/** วิธีคิดของแถว: lump = เงินก้อน, person = ต่อคน, perday = จำนวนวัน × (คน × บาทต่อคน) เช่น อาหารกลางวัน */
+const kindOf = (mode, it) => (mode === "daily" || it.unit === "perday" ? "perday" : isPerson(it) ? "person" : "lump");
+/** แถวรุ่นเก่าที่กรอก "วันละ" ตรง ๆ (ไม่มีจำนวนคน) */
+const legacyRate = (it) => !!(it.rate || "").trim() && !(it.count || "").trim() && !(it.each || "").trim();
+function perDay(it) {
+  const days = parseAmount(it.days), split = !legacyRate(it);
+  const count = parseAmount(it.count), each = parseAmount(it.each);
+  const rate = split ? count * each : parseAmount(it.rate);
+  return { days, count, each, rate, split, amount: days * rate };
+}
 /** ช่องที่ต้องกรอกของแถวนี้ */
-const requiredKeys = (mode, it) => (mode === "daily" ? ["days", "rate"] : isPerson(it) ? ["desc", "count", "each"] : ["desc", "amount"]);
+const requiredKeys = (mode, it) => {
+  const k = kindOf(mode, it);
+  if (k === "perday") return [...(mode === "daily" ? [] : ["desc"]), "days", ...(legacyRate(it) ? ["rate"] : ["count", "each"])];
+  return k === "person" ? ["desc", "count", "each"] : ["desc", "amount"];
+};
 /** แถวนี้ยังกรอกไม่ครบหรือไม่ (ใช้ทั้งตรวจและไฮไลต์ช่อง) */
 function badItemField(mode, it, k) {
   const bad = (s) => isNaN(parseAmount(s || "")) || parseAmount(s) <= 0;
-  if (mode === "daily") return (k === "days" || k === "rate") && bad(it[k]);
-  if (isPerson(it)) return (k === "desc" && !(it.desc || "").trim()) || ((k === "count" || k === "each") && bad(it[k]));
-  return (k === "desc" && !(it.desc || "").trim()) || (k === "amount" && isNaN(parseAmount(it.amount || "")));
+  if (!requiredKeys(mode, it).includes(k)) return false;
+  if (k === "desc") return !(it.desc || "").trim();
+  if (k === "amount") return isNaN(parseAmount(it.amount || ""));
+  return bad(it[k]);
 }
 
 /* =========================================================
@@ -894,40 +913,14 @@ function loadImage(file) {
 function renderItems() {
   const box = $("items");
   box.innerHTML = "";
-  const fields = $("itemMode").value === "daily"
-    ? [["desc", "รายการ (เว้นว่างได้)"], ["days", "จำนวนวัน"], ["rate", "วันละ (บาท)"]]
-    : [["desc", "รายการ"], ["type", "ประเภทเงิน (ถ้ามี)"], ["amount", "จำนวนเงิน"]];
-  if ($("itemMode").value !== "daily") { state.items.forEach((it, i) => box.append(amountRow(it, i))); $("catalogWrap").hidden = false; return; }
-  state.items.forEach((it, i) => {
-    const row = document.createElement("div");
-    row.className = "item";
-    for (const [k, ph0] of fields) {
-      const ph = k === "desc" ? `${i + 1}. ${ph0}` : ph0;
-      const inp = Object.assign(document.createElement("input"), { value: it[k] || "", placeholder: ph });
-      inp.dataset.k = k;
-      if (k === "amount" || k === "rate" || k === "days") inp.inputMode = "decimal";
-      if (k === "desc") inp.setAttribute("list", "itemNames");   // พิมพ์แล้วมีชื่อรายการที่ใช้บ่อยให้เลือก
-      inp.addEventListener("input", () => {
-        it[k] = inp.value;
-        // เลือกชื่อจากรายการที่ใช้บ่อย → เติมประเภทเงินให้ถ้ายังว่าง
-        const hit = k === "desc" && !it.type && state.catalog.find((c) => c.desc === inp.value.trim());
-        if (hit && hit.type) { it.type = hit.type; const t = row.querySelector('[data-k="type"]'); if (t) t.value = hit.type; }
-        render(); if (document.querySelector(".invalid")) validate(true);
-      });
-      row.append(inp);
-    }
-    const del = Object.assign(document.createElement("button"), { type: "button", className: "small", textContent: "ลบ", title: "ลบรายการ" });
-    del.onclick = () => { state.items.splice(i, 1); renderItems(); render(); };
-    row.append(del);
-    box.append(row);
-  });
-  $("catalogWrap").hidden = true;
+  state.items.forEach((it, i) => box.append(amountRow(it, i)));
+  $("catalogWrap").hidden = $("itemMode").value === "daily";
 }
 /** ช่องกรอกหนึ่งช่องของแถวรายการ */
 function itemInput(it, k, ph, row) {
   const inp = Object.assign(document.createElement("input"), { value: it[k] || "", placeholder: ph });
   inp.dataset.k = k;
-  if (["amount", "count", "each"].includes(k)) inp.inputMode = "decimal";
+  if (["amount", "count", "each", "days", "rate"].includes(k)) inp.inputMode = "decimal";
   if (k === "desc") inp.setAttribute("list", "itemNames");
   if (k === "type") inp.setAttribute("list", "typeNames");
   inp.addEventListener("input", () => {
@@ -937,29 +930,48 @@ function itemInput(it, k, ph, row) {
     if (hit && hit.type && !it.type) { it.type = hit.type; const t = row.querySelector('[data-k="type"]'); if (t) t.value = hit.type; }
     if (hit && hit.unit === "person" && !isPerson(it) && !(it.amount || "").trim()) { it.unit = "person"; renderItems(); render(); focusItem(-1, "count"); return; }
     render(); if (document.querySelector(".invalid")) validate(true);
+    row._refresh && row._refresh();
   });
   return inp;
 }
 /** แถวรายการแบบเงินก้อน หรือแบบ "จำนวน X คน คนละ Y บาท" */
 function amountRow(it, i) {
+  const daily = $("itemMode").value === "daily";
+  const kind = kindOf($("itemMode").value, it);
   const row = document.createElement("div");
   row.className = "item2";
   const top = document.createElement("div"); top.className = "r";
-  top.append(itemInput(it, "desc", `${i + 1}. รายการ`, row), itemInput(it, "type", "ประเภทเงิน (ถ้ามี)", row));
+  top.append(itemInput(it, "desc", `${i + 1}. รายการ${daily ? " (เว้นว่างได้)" : ""}`, row));
+  if (!daily) top.append(itemInput(it, "type", "ประเภทเงิน (ถ้ามี)", row));
   const bottom = document.createElement("div"); bottom.className = "r";
-  const unit = document.createElement("select");
-  unit.setAttribute("aria-label", "วิธีคิดจำนวนเงิน");
-  unit.innerHTML = `<option value="">เงินก้อน</option><option value="person">คิดต่อคน</option>`;
-  unit.value = isPerson(it) ? "person" : "";
-  unit.addEventListener("change", () => { it.unit = unit.value; renderItems(); render(); focusItem(i, unit.value ? "count" : "amount"); });
-  bottom.append(unit);
+  if (!daily) {
+    const unit = document.createElement("select");
+    unit.setAttribute("aria-label", "วิธีคิดจำนวนเงิน");
+    unit.innerHTML = `<option value="">เงินก้อน</option><option value="person">คิดต่อคน</option><option value="perday">ต่อคนต่อวัน</option>`;
+    unit.value = it.unit || "";
+    unit.addEventListener("change", () => { it.unit = unit.value; renderItems(); render(); focusItem(i, { person: "count", perday: "days" }[unit.value] || "amount"); });
+    bottom.append(unit);
+  }
   const unitText = (t) => Object.assign(document.createElement("span"), { className: "u", textContent: t });
-  if (isPerson(it)) bottom.append(itemInput(it, "count", "จำนวนคน", row), unitText("คน"), itemInput(it, "each", "คนละ", row), unitText("บาท/คน"));
+  if (kind === "perday") {
+    bottom.append(itemInput(it, "days", "จำนวนวัน", row), unitText("วัน"));
+    if (legacyRate(it)) bottom.append(itemInput(it, "rate", "วันละ", row), unitText("บาท/วัน"));
+    else bottom.append(itemInput(it, "count", "จำนวนคน", row), unitText("คน ×"), itemInput(it, "each", "บาท", row), unitText("บาท/คน/วัน"));
+  } else if (kind === "person") bottom.append(itemInput(it, "count", "จำนวนคน", row), unitText("คน"), itemInput(it, "each", "คนละ", row), unitText("บาท/คน"));
   else bottom.append(itemInput(it, "amount", "จำนวนเงิน", row), unitText("บาท"));
   const del = Object.assign(document.createElement("button"), { type: "button", className: "small", textContent: "ลบ", title: "ลบรายการ" });
   del.onclick = () => { state.items.splice(i, 1); renderItems(); render(); };
   bottom.append(del);
   row.append(top, bottom);
+  if (kind === "perday") {   // บรรทัดสรุป: วันละ ... บาท รวม ... บาท
+    const note = Object.assign(document.createElement("div"), { className: "hint" });
+    row._refresh = () => {
+      const p = perDay(it);
+      note.textContent = p.rate > 0 ? `วันละ ${num(p.rate)} บาท${p.days > 0 ? ` × ${num(p.days)} วัน = ${money(p.amount)} บาท` : ""}` : "";
+    };
+    row._refresh();
+    row.append(note);
+  }
   return row;
 }
 /** เลื่อนไปที่ช่องของแถว i (−1 = แถวสุดท้าย) */
@@ -1306,7 +1318,11 @@ $("newBtn").addEventListener("click", async () => {
   const v = formValues();
   v.date = new Date().toISOString().slice(0, 10);
   const keepType = (v.items[0] && v.items[0].type) || DEFAULT_TYPE;
-  v.items = [blankItem({ type: v.itemMode === "daily" ? "" : keepType, rate: v.itemMode === "daily" && v.items[0] ? v.items[0].rate : "" })];
+  // อาหารกลางวัน: คงจำนวนนักเรียนและบาทต่อคนไว้ (เดือนถัดไปเปลี่ยนแค่จำนวนวัน)
+  const first = v.items[0] || {};
+  v.items = [v.itemMode === "daily"
+    ? blankItem({ count: first.count, each: first.each, rate: legacyRate(first) ? first.rate : "" })
+    : blankItem({ type: keepType })];
   applyValues(v);
   setStatus("เริ่มฉบับใหม่แล้ว กรอกรายการและจำนวนเงินได้เลย", "ok");
 });
