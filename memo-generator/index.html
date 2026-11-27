@@ -234,7 +234,7 @@
         <label for="itemMode">รูปแบบรายการ</label>
         <select id="itemMode" name="itemMode">
           <option value="amount">กรอกจำนวนเงินแต่ละรายการ</option>
-          <option value="daily">จำนวนคน × บาท × จำนวนวัน (อาหารกลางวัน/อาหารเสริม)</option>
+          <option value="daily">จำนวนวัน × จำนวนคน × บาทต่อคน (อาหารกลางวัน/อาหารเสริม)</option>
         </select>
         <div id="items"></div>
         <button type="button" class="small" id="addItem" style="margin-top:8px">+ เพิ่มรายการ</button>
@@ -522,10 +522,8 @@ function prepare(raw) {
         if (kind(it) === "perday") {
           // "จำนวน ๒๑ วัน วันละ ๑,๓๒๓ บาท (๔๙x๒๗)" = วัน × (คน × บาทต่อคน) ตามแบบบันทึกของโรงเรียน
           const p = perDay(it), days = num(p.days || 0), rate = num(p.rate || 0);
-          // แบบใหม่: "จำนวน ๗๒ คน x ๒๗ บาท x ๑๐ วัน" (แถวรุ่นเก่าที่มีแค่ "วันละ" คงรูปแบบเดิม)
-          calc = p.split
-            ? `${keepTogether(`จำนวน ${num(p.count)} คน`)} ${keepTogether(`x ${num(p.each)} บาท`)} ${keepTogether(`x ${days} วัน`)}`
-            : `${keepTogether(`จำนวน ${days} วัน`)} ${keepTogether(`วันละ ${rate} บาท`)} ${keep(`(${days}x${rate})`)}`;
+          const paren = p.split ? `(${num(p.count)}x${num(p.each)})` : `(${days}x${rate})`;
+          calc = `${keepTogether(`จำนวน ${days} วัน`)} ${keepTogether(`วันละ ${rate} บาท`)} ${keep(paren)}`;
           if (daily) { desc = [desc, calc].filter(Boolean).join(" "); calc = ""; }
         } else if (person) {
           // ตัดบรรทัดได้เฉพาะระหว่าง "จำนวน X คน" กับ "คนละ Y บาท"
@@ -951,15 +949,14 @@ function amountRow(it, i) {
     unit.setAttribute("aria-label", "วิธีคิดจำนวนเงิน");
     unit.innerHTML = `<option value="">เงินก้อน</option><option value="person">คิดต่อคน</option><option value="perday">ต่อคนต่อวัน</option>`;
     unit.value = it.unit || "";
-    unit.addEventListener("change", () => { it.unit = unit.value; renderItems(); render(); focusItem(i, { person: "count", perday: "count" }[unit.value] || "amount"); });
+    unit.addEventListener("change", () => { it.unit = unit.value; renderItems(); render(); focusItem(i, { person: "count", perday: "days" }[unit.value] || "amount"); });
     bottom.append(unit);
   }
   const unitText = (t) => Object.assign(document.createElement("span"), { className: "u", textContent: t });
   if (kind === "perday") {
-    // เรียงช่องตามที่เขียนในบันทึก: คน x บาท x วัน
-    if (legacyRate(it)) bottom.append(itemInput(it, "days", "จำนวนวัน", row), unitText("วัน"), itemInput(it, "rate", "วันละ", row), unitText("บาท/วัน"));
-    else bottom.append(itemInput(it, "count", "จำนวนคน", row), unitText("คน ×"), itemInput(it, "each", "บาท", row), unitText("บาท ×"),
-                       itemInput(it, "days", "จำนวนวัน", row), unitText("วัน"));
+    bottom.append(itemInput(it, "days", "จำนวนวัน", row), unitText("วัน"));
+    if (legacyRate(it)) bottom.append(itemInput(it, "rate", "วันละ", row), unitText("บาท/วัน"));
+    else bottom.append(itemInput(it, "count", "จำนวนคน", row), unitText("คน ×"), itemInput(it, "each", "บาท", row), unitText("บาท/คน/วัน"));
   } else if (kind === "person") bottom.append(itemInput(it, "count", "จำนวนคน", row), unitText("คน"), itemInput(it, "each", "คนละ", row), unitText("บาท/คน"));
   else bottom.append(itemInput(it, "amount", "จำนวนเงิน", row), unitText("บาท"));
   const del = Object.assign(document.createElement("button"), { type: "button", className: "small", textContent: "ลบ", title: "ลบรายการ" });
@@ -970,9 +967,7 @@ function amountRow(it, i) {
     const note = Object.assign(document.createElement("div"), { className: "hint" });
     row._refresh = () => {
       const p = perDay(it);
-      note.textContent = !(p.rate > 0) ? "" : p.split
-        ? `${num(p.count)} คน × ${num(p.each)} บาท${p.days > 0 ? ` × ${num(p.days)} วัน = ${money(p.amount)} บาท` : ` = วันละ ${num(p.rate)} บาท`}`
-        : `วันละ ${num(p.rate)} บาท${p.days > 0 ? ` × ${num(p.days)} วัน = ${money(p.amount)} บาท` : ""}`;
+      note.textContent = p.rate > 0 ? `วันละ ${num(p.rate)} บาท${p.days > 0 ? ` × ${num(p.days)} วัน = ${money(p.amount)} บาท` : ""}` : "";
     };
     row._refresh();
     row.append(note);
