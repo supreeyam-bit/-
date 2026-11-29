@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AR ดินแดนมหัศจรรย์แห่งคำ</title>
+<style>
+/*FONTS*/
+:root{--sky:#dff1fc;--ink:#2a2233;--muted:#5f566b;--frame:#4fa3e0;--frame-dark:#2c6fb3;--card:#ffffff;--gold:#e8a33d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--sky);color:var(--ink);font-family:Mitr,"Noto Sans Thai",sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+body.cam{background:#000}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+body.cam #cam{display:block}
+header{position:relative;width:100%;max-width:720px;display:flex;align-items:center;gap:8px;padding:10px 16px 6px}
+header h1{flex:1;margin:0;font-size:18px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cam header h1{color:#fff;text-shadow:0 1px 3px #000}
+.chips{display:flex;gap:6px}
+.chip{width:34px;height:34px;border-radius:10px;border:3px solid var(--frame);background:var(--card);color:var(--ink);font:500 16px Mitr,sans-serif;cursor:pointer;padding:0}
+.chip[aria-current="true"]{background:var(--frame);color:#fff}
+#stage{position:relative;width:min(100vw - 16px,100vh - 190px,720px);aspect-ratio:1;flex:none}
+canvas{width:100%;height:100%;display:block;border-radius:24px;box-shadow:0 0 0 6px #fff,0 8px 24px rgba(42,34,51,.18)}
+body.cam canvas{box-shadow:none}
+#sub{position:relative;width:100%;max-width:720px;min-height:56px;padding:10px 16px 0;text-align:center;font-size:clamp(18px,4.6vw,26px);line-height:1.35}
+body.cam #sub{color:#fff;text-shadow:0 1px 4px #000}
+.bar{position:relative;width:100%;max-width:720px;display:flex;align-items:center;gap:8px;padding:6px 16px 14px}
+.btn{height:44px;min-width:44px;padding:0 12px;border-radius:14px;border:none;background:var(--frame);color:#fff;font:500 16px Mitr,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--frame-dark)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 #c9d9e6}
+.btn[aria-pressed="true"]{background:var(--gold);box-shadow:0 3px 0 #b97c22;color:#fff}
+.prog{flex:1;height:10px;border-radius:5px;background:#fff;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--frame)}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(223,241,252,.82);border-radius:24px;border:none;cursor:pointer;font:500 clamp(20px,5vw,30px) Mitr,sans-serif;color:var(--ink)}
+#start b{width:96px;height:96px;border-radius:50%;background:var(--frame);color:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 0 0 8px #fff,0 6px 0 8px var(--frame-dark)}
+#start small{font-size:15px;color:var(--muted)}
+#note{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;display:none;max-width:calc(100% - 32px)}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted></video>
+<header><h1 id="ttl">AR</h1><nav class="chips" id="chips" aria-label="เลือกเรื่อง"></nav></header>
+<div id="stage"><canvas id="cv" width="1080" height="1080" aria-label="แอนิเมชันประโยค"></canvas>
+<button id="start" type="button"><b>▶</b><span>แตะเพื่อเริ่ม</span><small>เปิดเสียงเพื่อฟังเสียงอ่าน</small></button></div>
+<div id="sub" aria-live="polite"></div>
+<div class="bar">
+<button class="btn" id="play" type="button" aria-label="หยุดชั่วคราว">⏸</button>
+<button class="btn ghost" id="again" type="button" aria-label="เล่นใหม่">↻</button>
+<div class="prog"><i id="prog"></i></div>
+<button class="btn ghost" id="mute" type="button" aria-pressed="false" aria-label="ปิดเสียง">🔊</button>
+<button class="btn ghost" id="camb" type="button" aria-pressed="false" aria-label="โหมดกล้อง AR">📷</button>
+<button class="btn" id="next" type="button" aria-label="เรื่องต่อไป">▶▶</button>
+</div>
+<div id="note"></div>
+<script>
+const DATA = /*DATA*/null;
+const { STORIES, ROLES, TIMING, PALETTE, MODELS, CARD } = DATA;
+const W = 1080;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = (id) => document.getElementById(id);
+
+// ---------- เครื่องมือสี ----------
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (h, k) => { const c = hex(h).map((v) => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))); return `rgb(${c})`; };
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3));
+const easeIO = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { if (x <= 0) return 0; if (x >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// ---------- สติกเกอร์: ขอบขาวหนา + เงานุ่ม ----------
+function sticker(src, ow) {
+  const pad = ow + 18, c = document.createElement('canvas');
+  c.width = src.width + pad * 2; c.height = src.height + pad * 2;
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+  const ox = o.getContext('2d');
+  for (let a = 0; a < 24; a++) ox.drawImage(src, pad + Math.cos(a / 24 * Math.PI * 2) * ow, pad + Math.sin(a / 24 * Math.PI * 2) * ow);
+  ox.drawImage(src, pad, pad);
+  ox.globalCompositeOperation = 'source-in'; ox.fillStyle = '#fff'; ox.fillRect(0, 0, o.width, o.height);
+  const x = c.getContext('2d');
+  x.shadowColor = 'rgba(42,34,51,.28)'; x.shadowBlur = 16; x.shadowOffsetY = 8;
+  x.drawImage(o, 0, 0); x.shadowColor = 'transparent';
+  x.drawImage(src, pad, pad);
+  return { c, pad };
+}
+
+// ---------- โวเซล ----------
+const spriteCache = new Map();
+function voxel(rows, cell) {
+  const key = rows.join('|') + '@' + cell;
+  if (spriteCache.has(key)) return spriteCache.get(key);
+  const d = Math.round(cell * .42), cols = Math.max(...rows.map((r) => r.length));
+  const t = document.createElement('canvas'); t.width = cols * cell + d + 2; t.height = rows.length * cell + d + 2;
+  const x = t.getContext('2d');
+  const at = (cx, cy) => (rows[cy] && rows[cy][cx] && rows[cy][cx] !== '.' ? rows[cy][cx] : null);
+  const poly = (pts, f) => { x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fillStyle = f; x.fill(); };
+  for (let pass = 0; pass < 2; pass++) rows.forEach((r, cy) => [...r].forEach((ch, cx) => {
+    if (ch === '.') return;
+    const col = PALETTE[ch], X = 1 + cx * cell, Y = 1 + d + cy * cell;
+    if (pass === 0) {
+      if (!at(cx, cy - 1)) poly([[X, Y], [X + d, Y - d], [X + cell + d, Y - d], [X + cell, Y]], mix(col, .3));
+      if (!at(cx + 1, cy)) poly([[X + cell, Y], [X + cell + d, Y - d], [X + cell + d, Y + cell - d], [X + cell, Y + cell]], mix(col, -.28));
+    } else {
+      x.fillStyle = col; x.fillRect(X, Y, cell + .5, cell + .5);
+      x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(X + 1, Y + 1, cell - 2, Math.max(2, cell * .14));
+      x.fillStyle = 'rgba(0,0,0,.10)'; x.fillRect(X + 1, Y + cell - Math.max(2, cell * .12), cell - 2, Math.max(2, cell * .12));
+    }
+  }));
+  const s = sticker(t, Math.max(8, Math.round(cell * .55)));
+  spriteCache.set(key, s);
+  return s;
+}
+// วาดสไปรต์โดยให้ (x, y) เป็นจุดกึ่งกลางด้านล่าง
+function draw(rows, cell, x, y, o = {}) {
+  const s = voxel(rows, cell);
+  ctx.save(); ctx.translate(x, y);
+  if (o.rot) ctx.rotate(o.rot);
+  ctx.scale((o.flip ? -1 : 1) * (o.sx || o.s || 1), o.sy || o.s || 1);
+  ctx.globalAlpha = o.a ?? 1;
+  ctx.drawImage(s.c, -s.c.width / 2, -s.c.height + s.pad);
+  ctx.restore();
+}
+
+// ---------- บล็อกคำ (รูปทรงตรงกับบล็อกที่พิมพ์) ----------
+const BH = 128, TIP = 22, DEPTH = 20;
+const blockCache = new Map();
+function shape(role, w, h) {
+  const t = TIP, m = h / 2;
+  return {
+    subject: [[0, 0], [w - t, 0], [w, m], [w - t, h], [0, h]],
+    verb: [[0, 0], [w - t, 0], [w, m], [w - t, h], [0, h], [t, m]],
+    object: [[0, 0], [w, 0], [w, h], [0, h], [t, m]],
+    modifier: [[0, 0], [w - t, 0], [w, m], [w - t, h], [0, h], [t, m]],
+  }[role];
+}
+function blockW(b) { ctx.font = '500 66px Mitr'; return Math.max(210, Math.ceil(ctx.measureText(b.w).width) + 96); }
+function blockSprite(b) {
+  const key = b.w + b.role;
+  if (blockCache.has(key)) return blockCache.get(key);
+  const R = ROLES[b.role], w = blockW(b);
+  const t = document.createElement('canvas'); t.width = w + DEPTH + 4; t.height = BH + DEPTH + 4;
+  const x = t.getContext('2d'), pts = shape(b.role, w, BH);
+  const path = (dx, dy) => { x.beginPath(); pts.forEach(([a, c], i) => (i ? x.lineTo(a + dx, c + dy) : x.moveTo(a + dx, c + dy))); x.closePath(); };
+  x.lineJoin = 'round';
+  for (let k = DEPTH; k > 0; k--) { path(2 + k, 2 + DEPTH - k); x.fillStyle = mix(R.fill, -.32); x.fill(); }
+  path(2, 2 + DEPTH); x.fillStyle = R.fill; x.fill();
+  x.save(); x.clip(); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 2 + DEPTH, w + 4, 16); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, DEPTH + BH - 12, w + 4, 14); x.restore();
+  x.fillStyle = R.ink; x.font = '500 66px Mitr'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const left = b.role === 'subject' ? 0 : TIP, right = b.role === 'object' ? 0 : TIP;
+  x.fillText(b.w, 2 + left + (w - left - right) / 2, 2 + DEPTH + BH / 2 + 4);
+  const s = sticker(t, 12); s.w = w;
+  blockCache.set(key, s);
+  return s;
+}
+function drawBlock(b, x, y, o = {}) {
+  const s = blockSprite(b);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot || 0); ctx.scale(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1); ctx.globalAlpha = o.a ?? 1;
+  ctx.drawImage(s.c, -s.pad - 2 - s.w / 2, -s.pad - 2 - DEPTH - BH / 2);
+  ctx.restore();
+}
+function pill(text, x, y, fill, ink, size = 34, a = 1) {
+  ctx.save(); ctx.globalAlpha = a; ctx.font = `500 ${size}px Mitr`;
+  const w = ctx.measureText(text).width + size * 1.1, h = size * 1.7;
+  ctx.shadowColor = 'rgba(42,34,51,.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+  rr(x - w / 2 - 7, y - h / 2 - 7, w + 14, h + 14, h / 2 + 7, '#fff'); ctx.shadowColor = 'transparent';
+  rr(x - w / 2, y - h / 2, w, h, h / 2, fill);
+  ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + size * .06);
+  ctx.restore();
+}
+function rr(x, y, w, h, r, fill) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fillStyle = fill; ctx.fill(); }
+
+// ---------- ประกายเมื่อบล็อกต่อกัน ----------
+let bursts = [];
+function burst(x, y, n = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 260 + Math.random() * 320; bursts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0, cell: 5 + Math.random() * 4 }); } }
+function drawBursts(dt) {
+  bursts = bursts.filter((p) => (p.life += dt) < .9);
+  for (const p of bursts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; draw(MODELS.sparkle, p.cell, p.x, p.y, { a: 1 - p.life / .9 }); }
+}
+
+// ---------- ฉากหลัง ----------
+function bgOutdoor(t) {
+  if (!camOn) {
+    const g = ctx.createLinearGradient(0, 0, 0, W); g.addColorStop(0, '#9fd6f7'); g.addColorStop(.75, '#e4f5fd'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+    draw(MODELS.cloud, 16, (140 + t * 14) % 1300 - 100, 260, { a: .95 });
+    draw(MODELS.cloud, 12, (760 + t * 9) % 1300 - 100, 160, { a: .9 });
+  }
+  ground('#6cc04a', '#3f8f35');
+}
+function bgIndoor(floor = '#d8a868') {
+  if (!camOn) {
+    ctx.fillStyle = '#fbefd9'; ctx.fillRect(0, 0, W, W);
+    ctx.fillStyle = '#f3dfbd'; for (let x = 0; x < W; x += 90) ctx.fillRect(x, 0, 45, 900);
+    rr(780, 400, 210, 190, 18, '#bfe3f7'); ctx.fillStyle = '#fff'; ctx.fillRect(878, 400, 14, 190); ctx.fillRect(780, 489, 210, 12);
+  }
+  ground(floor, '#a8743a');
+}
+function ground(top, side) {
+  const c = 60, y0 = 930;
+  for (let x = 0; x < W; x += c) {
+    ctx.fillStyle = mix(top, .25); ctx.fillRect(x, y0 - 14, c, 14);
+    ctx.fillStyle = (x / c) % 2 ? top : mix(top, -.06); ctx.fillRect(x, y0, c, W - y0);
+    ctx.fillStyle = side; ctx.fillRect(x, y0 + c, c, 4);
+  }
+}
+const BG = { bird: bgOutdoor, kidball: bgOutdoor, windkite: bgOutdoor, catfish: () => bgIndoor(), catfishTable: () => bgIndoor(), sweep: () => bgIndoor('#e7c48d') };
+
+// ---------- ภาพตั้งต้นจาก character sheet (ถ้ามี) ----------
+const startImg = {}, charImg = new Image(); let charOk = false;
+charImg.onload = () => { charOk = true; }; charImg.src = 'assets/kitten.png';
+function kitten(x, y, s, o = {}) {
+  if (charOk) {
+    const h = 15 * s * 1.15, w = h * charImg.width / charImg.height;
+    ctx.save(); ctx.globalAlpha = o.a ?? 1; ctx.translate(x, y); if (o.flip) ctx.scale(-1, 1); ctx.drawImage(charImg, -w / 2, -h, w, h); ctx.restore();
+  } else draw(o.point ? MODELS.kittenPoint : MODELS.kitten, s, x, y, o);
+}
+
+// ---------- ฉากเรื่องราว (u = วินาทีนับจากเริ่มช่วงเล่าเรื่อง) ----------
+const ACT = {
+  bird(u) {
+    const k = clamp01(u / 6.2), x = lerp(-120, 1200, k), y = 760 - Math.sin(k * Math.PI) * 260 - k * 220 + Math.sin(u * 5) * 18;
+    draw(Math.floor(u * 7) % 2 ? MODELS.bird1 : MODELS.bird2, 16, x, y);
+    kitten(200, 930, 16, { point: true });
+  },
+  catfish(u, story) {
+    const tx = 540;
+    draw(MODELS.table, 24, tx, 930);
+    const bites = Math.floor(clamp01((u - 2.2) / 2.6) * 12);
+    if (bites < 11) draw(MODELS.fish.map((r) => '.'.repeat(Math.min(bites, r.length)) + r.slice(bites)), 18, tx + 40, 790);
+    const kx = lerp(-80, tx - 150, ease(u / 2)), chomp = u > 2.2 && u < 4.8 ? Math.abs(Math.sin(u * 12)) * 16 : 0;
+    kitten(kx, 930 - chomp, 18, {});
+    if (u > 4.9) for (let i = 0; i < 3; i++) { const v = (u - 4.9 - i * .3); if (v > 0) draw(MODELS.heart, 10, kx + 40 + i * 50, 640 - v * 90, { a: clamp01(1.6 - v * .6) }); }
+    if (story.scene === 'catfishTable') {
+      if (u > .6) { pill('สีส้ม', kx, 560, ROLES.modifier.fill, '#fff', 34, clamp01((u - .6) * 3)); }
+      if (u > 1.4) { pill('บนโต๊ะ', tx + 200, 700, ROLES.modifier.fill, '#fff', 34, clamp01((u - 1.4) * 3)); }
+    }
+  },
+  kidball(u) {
+    const kick = u > 1.6 && u < 2.4;
+    const kx = lerp(-60, 330, ease(u / 1.6));
+    draw(kick ? MODELS.kidKick : MODELS.kid, 22, kx, 930);
+    let bx = 470, by = 930, rot = 0;
+    if (u > 1.8) {
+      const v = u - 1.8, k = clamp01(v / 4);
+      bx = lerp(470, 1020, ease(k));
+      const hop = [0, 1.4, 2.6, 3.4].reduce((h, s, i) => (v > s && v < [1.4, 2.6, 3.4, 4][i] ? Math.sin((v - s) / ([1.4, 2.6, 3.4, 4][i] - s) * Math.PI) * [380, 170, 80, 30][i] : h), 0);
+      by = 930 - hop; rot = v * 6;
+    }
+    ctx.save(); ctx.translate(bx, by - 52); ctx.rotate(rot); ctx.translate(-bx, -(by - 52)); draw(MODELS.ball, 16, bx, by); ctx.restore();
+    kitten(860, 930, 14, { flip: true, point: u > 3 });
+    if (u > 2) draw(MODELS.sparkle, 9, 470, 860, { a: clamp01(2.8 - u) });
+  },
+  windkite(u) {
+    ctx.save(); ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const p = ((u * .55 + i * .2) % 1), y = 300 + i * 110;
+      ctx.strokeStyle = `rgba(255,255,255,${Math.sin(p * Math.PI) * .9})`; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(p * 1300 - 260, y); ctx.bezierCurveTo(p * 1300 - 140, y - 50, p * 1300 - 60, y + 40, p * 1300 + 40, y - 10); ctx.stroke();
+    }
+    ctx.restore();
+    const k = easeIO(clamp01((u - .8) / 4.5)), kx = lerp(560, 780, k) + Math.sin(u * 2.2) * 40, ky = lerp(880, 380, k) + Math.cos(u * 2.6) * 20;
+    ctx.strokeStyle = '#2a2233'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(300, 800); ctx.quadraticCurveTo(lerp(400, 620, k), lerp(860, 760, k), kx, ky); ctx.stroke();
+    ctx.strokeStyle = '#e5484d'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(kx, ky);
+    for (let i = 1; i < 6; i++) ctx.lineTo(kx - i * 22, ky + i * 24 + Math.sin(u * 8 + i) * 12); ctx.stroke();
+    draw(MODELS.kite, 14, kx, ky + 30, { rot: Math.sin(u * 2) * .2 });
+    draw(MODELS.kid, 20, 260, 930);
+    kitten(110, 930, 12, {});
+  },
+  sweep(u) {
+    const k = u < 3.4 ? easeIO(u / 3.4) : 1 - easeIO((u - 3.4) / 3.2) * .55;
+    const sx = lerp(180, 900, k);
+    const dusts = [330, 450, 560, 690, 800, 880];
+    dusts.forEach((dx, i) => { const gone = u > (dx - 180) / 720 * 3.4; if (!gone) draw(MODELS.dust, 14, dx, 930 - (i % 2) * 6); else if (u < (dx - 180) / 720 * 3.4 + .6) draw(MODELS.sparkle, 8, dx, 900 - 60 * (u - (dx - 180) / 720 * 3.4)); });
+    draw(MODELS.kid, 22, sx - 70, 930, { flip: k > .99 && u > 3.4 });
+    draw(MODELS.broom, 22, sx + 40, 930, { rot: Math.sin(u * 9) * .25 });
+    if (u > 5.6) for (let i = 0; i < 4; i++) draw(MODELS.sparkle, 10, 250 + i * 200, 820 - Math.sin(u * 3 + i) * 30, { a: clamp01((u - 5.6) * 2) });
+    kitten(990, 930, 12, { flip: true });
+  },
+};
+ACT.catfishTable = ACT.catfish;
+
+// ---------- ตำแหน่งบล็อก ----------
+function layout(story, arrived, gap, cy) {
+  const list = story.blocks.map((b, i) => ({ b, i })).filter((o) => arrived.has(o.i));
+  const ws = list.map((o) => blockW(o.b));
+  let total = ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1);
+  const sc = Math.min(1, 980 / total), pos = {};
+  let x = W / 2 - total * sc / 2;
+  list.forEach((o, k) => { pos[o.i] = { x: x + ws[k] * sc / 2, y: cy, s: sc }; x += (ws[k] + gap) * sc; });
+  return pos;
+}
+
+// ---------- ตัวเล่น ----------
+let story, tl, t = 0, playing = false, muted = false, camOn = false, cur = {}, fired = new Set(), last = 0, cues = [];
+const synth = window.speechSynthesis;
+let thaiVoice = null;
+function pickVoice() { if (!synth) return; const v = synth.getVoices(); thaiVoice = v.find((x) => /th[-_]TH/i.test(x.lang)) || v.find((x) => /^th/i.test(x.lang)) || null; }
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+function say(text) {
+  $('sub').textContent = text;
+  if (muted || !synth) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'th-TH'; if (thaiVoice) u.voice = thaiVoice; u.rate = .9; u.pitch = 1.15;
+  synth.speak(u);
+}
+function timeline(s) {
+  const T = TIMING, flying = s.blocks.filter((b) => !b.pre).length, hasPre = s.blocks.some((b) => b.pre);
+  const t0 = T.intro, tBlocks = t0 + (hasPre ? T.pre : 0), tJoin = tBlocks + flying * T.block, tAct = tJoin + T.join, tOutro = tAct + T.act;
+  return { t0, tBlocks, tJoin, tAct, tOutro, end: tOutro + T.outro };
+}
+function sentence(s) { return s.blocks.map((b) => b.w).join(''); }
+function load(n) {
+  story = STORIES.find((s) => s.n === n) || STORIES[0]; tl = timeline(story);
+  t = 0; fired = new Set(); cur = {}; bursts = []; $('sub').textContent = '';
+  if (synth) synth.cancel();
+  $('ttl').textContent = `${CARD} · เรื่องที่ ${story.n} · ${story.title}`;
+  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-current', String(+c.dataset.n === story.n)));
+  history.replaceState(null, '', `#${CARD}-${story.n}`);
+  // คิวเสียงอ่าน
+  cues = [{ at: .3, text: story.intro }];
+  const pre = story.blocks.filter((b) => b.pre);
+  if (pre.length) cues.push({ at: tl.t0 + .4, text: pre.map((b) => b.w).join(' ') });
+  story.blocks.filter((b) => !b.pre).forEach((b, k) => cues.push({ at: tl.tBlocks + k * TIMING.block + .5, text: b.say || `${ROLES[b.role].name} ... ${b.w}` }));
+  cues.push({ at: tl.tJoin + 1, text: sentence(story) });
+  cues.push({ at: tl.tAct + 3.6, text: story.act });
+  cues.push({ at: tl.tOutro + .3, text: story.outro });
+  if (!startImg[n]) { const im = new Image(); im.onload = () => { im.ok = true; }; im.src = `assets/${CARD}-${n}.png`; startImg[n] = im; }
+}
+
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (playing) { t += dt; if (t >= tl.end) { t = tl.end; playing = false; $('play').textContent = '▶'; $('sub').textContent = 'แตะ ↻ เพื่อดูอีกครั้ง หรือ ▶▶ เรื่องต่อไป'; } }
+  for (const [i, c] of cues.entries()) if (playing && t >= c.at && !fired.has(i)) { fired.add(i); say(c.text); }
+  render(dt * (playing ? 1 : 0));
+  $('prog').style.width = (t / tl.end * 100).toFixed(1) + '%';
+  requestAnimationFrame(frame);
+}
+
+function render(dt) {
+  const s = story;
+  ctx.clearRect(0, 0, W, W);
+  BG[s.scene](t);
+  const inAct = t >= tl.tAct && t < tl.tOutro, inOutro = t >= tl.tOutro;
+
+  // ฉากเรื่องราว
+  if (inAct) ACT[s.scene](t - tl.tAct, s);
+
+  // แมวผู้เล่าเรื่อง
+  if (!inAct) {
+    const k = ease(t / 1.6), bob = Math.abs(Math.sin(t * 6)) * (t < 1.6 ? 14 : 0);
+    const nx = inOutro ? lerp(150, 540, ease((t - tl.tOutro) / 1)) : lerp(-120, 170, k);
+    kitten(nx, 930 - bob, inOutro ? 22 : 18, { point: t > 1.6 });
+  }
+
+  // บล็อก
+  const arrived = new Set(), flying = [];
+  let k = 0;
+  s.blocks.forEach((b, i) => {
+    if (b.pre) { if (t >= tl.t0) arrived.add(i); return; }
+    const ta = tl.tBlocks + k * TIMING.block; k++;
+    if (t >= ta + 1.1) arrived.add(i); else if (t >= ta) flying.push({ b, i, p: (t - ta) / 1.1, k });
+  });
+  const joinK = easeIO((t - tl.tJoin) / .9), hasPre = s.blocks.some((b) => b.pre);
+  const gap = lerp(hasPre ? -TIP : 46, -TIP, joinK);
+  const rowY = inAct || inOutro ? lerp(560, 190, easeIO((t - tl.tAct) / 1)) : 560;
+  const target = layout(s, new Set([...arrived, ...flying.map((f) => f.i)]), gap, rowY);
+  const settled = layout(s, arrived, gap, rowY);
+  for (const i of arrived) {
+    const tg = settled[i], c = cur[i] || (cur[i] = { ...tg });
+    const a = 1 - Math.pow(.0005, dt || .016);
+    c.x = lerp(c.x, tg.x, a); c.y = lerp(c.y, tg.y, a); c.s = lerp(c.s, tg.s, a);
+  }
+  const rowScale = inAct || inOutro ? lerp(1, .78, easeIO((t - tl.tAct) / 1)) : 1;
+  // ลำดับวาด: ซ้ายไปขวา เพื่อให้หัวลูกศรซ้อนบนรอยบากของก้อนถัดไปพอดี
+  [...arrived].sort((a, b) => a - b).forEach((i) => {
+    const c = cur[i], b = s.blocks[i];
+    const land = s.blocks[i].pre ? (t - tl.t0 - 1.1) : (t - (tl.tBlocks + s.blocks.filter((x, j) => !x.pre && j < i).length * TIMING.block) - 1.1);
+    const sq = land >= 0 && land < .35 ? Math.sin(land / .35 * Math.PI) * .12 : 0;
+    const sc = c.s * rowScale;
+    const cx = W / 2 + (c.x - W / 2) * rowScale;
+    drawBlock(b, cx, c.y, { sx: sc * (1 + sq), sy: sc * (1 - sq) });
+    if (!inAct && !inOutro && land >= 0 && land < 2 && t < tl.tJoin) {
+      pill(ROLES[b.role].name, cx, c.y + 120, '#fff', ROLES[b.role].fill === '#f2b705' ? '#8a6500' : ROLES[b.role].fill, 30, clamp01(land * 4) * clamp01((2 - land) * 3));
+    }
+  });
+  for (const f of flying) {
+    const tg = target[f.i], dir = f.k % 2 ? 1 : -1, p = ease(f.p);
+    const sx = W / 2 + dir * 760, sy = -160;
+    const x = lerp(sx, tg.x, p), y = lerp(sy, tg.y, p) - Math.sin(p * Math.PI) * 140;
+    drawBlock(f.b, x, y, { s: lerp(.5, 1, back(f.p)) * tg.s, rot: (1 - p) * dir * 1.4 });
+  }
+  // ประกายตอนลงจอดและตอนต่อกัน
+  if (playing) {
+    s.blocks.forEach((b, i) => {
+      const ta = b.pre ? tl.t0 : tl.tBlocks + s.blocks.filter((x, j) => !x.pre && j < i).length * TIMING.block;
+      const key = 'land' + i;
+      if (t >= ta + 1.1 && !fired.has(key) && cur[i]) { fired.add(key); burst(cur[i].x, cur[i].y, 8); }
+    });
+    if (t >= tl.tJoin + .9 && !fired.has('join')) { fired.add('join'); Object.values(cur).forEach((c) => burst(c.x, c.y, 12)); }
+  }
+  drawBursts(dt);
+
+  // ป้ายชื่อเรื่องตอนเปิด
+  if (t < tl.t0 + .4) {
+    const a = clamp01(t * 3) * clamp01((tl.t0 + .4 - t) * 3), y = lerp(120, 200, back(clamp01(t / .8)));
+    pill(`เรื่องที่ ${s.n}`, W / 2, y - 10, '#4fa3e0', '#fff', 40, a);
+    pill(s.lesson, W / 2, y + 110, '#fff', '#2a2233', 34, a);
+  }
+  // ภาพตั้งต้นจาก character sheet ค่อย ๆ จางเข้าสู่แอนิเมชัน
+  const im = startImg[s.n];
+  if (im && im.ok && t < 2.4) { ctx.globalAlpha = clamp01((2.4 - t) / .8); ctx.drawImage(im, 0, 0, W, W); ctx.globalAlpha = 1; }
+
+  // สรุปท้ายเรื่อง
+  if (inOutro) {
+    const u = t - tl.tOutro;
+    pill('● ประโยคบอกเล่า', W / 2, 360, '#2e7d4f', '#fff', 40, clamp01(u * 3));
+    if (u > .6) pill(`🏠 ${s.building} +${s.points} แต้ม`.replace('🏠 ', s.building === 'หอคอย' ? '🗼 ' : s.building === 'กระท่อม' ? '🛖 ' : '🏠 '), W / 2, 480, '#e8a33d', '#fff', 40, clamp01((u - .6) * 3));
+    if (u > 1.2) draw(MODELS.sparkle, 12, 760 + Math.sin(u * 4) * 10, 760, { a: clamp01((u - 1.2) * 3) });
+  }
+}
+
+// ---------- ปุ่ม ----------
+function note(msg) { const n = $('note'); n.textContent = msg; n.style.display = 'block'; clearTimeout(note.h); note.h = setTimeout(() => (n.style.display = 'none'), 4200); }
+function start() { $('start').style.display = 'none'; playing = true; $('play').textContent = '⏸'; if (synth && !muted && !thaiVoice) note('เครื่องนี้ไม่มีเสียงอ่านภาษาไทย จะแสดงคำบรรยายแทน (ติดตั้งเสียงไทยได้ในการตั้งค่าเครื่อง)'); }
+$('start').onclick = start;
+$('play').onclick = () => {
+  if ($('start').style.display !== 'none') return start();
+  if (t >= tl.end) { load(story.n); }
+  playing = !playing; $('play').textContent = playing ? '⏸' : '▶';
+  if (synth) playing ? synth.resume() : synth.pause();
+};
+$('again').onclick = () => { load(story.n); start(); };
+$('next').onclick = () => { load(story.n % STORIES.length + 1); start(); };
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').setAttribute('aria-pressed', String(muted)); if (muted && synth) synth.cancel(); };
+$('camb').onclick = async () => {
+  const v = $('cam');
+  if (camOn) { camOn = false; document.body.classList.remove('cam'); v.srcObject?.getTracks().forEach((x) => x.stop()); v.srcObject = null; $('camb').setAttribute('aria-pressed', 'false'); return; }
+  try {
+    v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    await v.play(); camOn = true; document.body.classList.add('cam'); $('camb').setAttribute('aria-pressed', 'true');
+  } catch (e) { note('เปิดกล้องไม่ได้ — ต้องเปิดผ่าน https และอนุญาตให้ใช้กล้อง'); }
+};
+STORIES.forEach((s) => { const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = s.n; b.dataset.n = s.n; b.setAttribute('aria-label', s.title); b.onclick = () => { load(s.n); start(); }; $('chips').append(b); });
+window.addEventListener('hashchange', () => { const m = location.hash.match(/(\d+)$/); if (m && +m[1] !== story.n) { load(+m[1]); start(); } });
+
+// ใช้สำหรับเรนเดอร์ภาพนิ่งตรวจงาน: ?t=วินาที
+const q = new URLSearchParams(location.search);
+document.fonts.load('500 66px Mitr', 'กขค').then(() => {
+  const m = location.hash.match(/(\d+)$/); load(m ? +m[1] : 1);
+  if (q.has('t')) {
+    $('start').style.display = 'none'; muted = true;
+    const target = +q.get('t'); playing = true; let tt = 0; t = 0;
+    while (tt < target) { const step = Math.min(1 / 30, target - tt); tt += step; t = tt; for (const [i, c] of cues.entries()) if (t >= c.at && !fired.has(i)) { fired.add(i); $('sub').textContent = c.text; } render(step); }
+    playing = false; document.body.dataset.ready = '1';
+  } else requestAnimationFrame((n) => { last = n; requestAnimationFrame(frame); });
+});
+</script>
+</body>
+</html>
