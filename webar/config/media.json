@@ -1,0 +1,413 @@
+{
+ "_อธิบาย": "ทะเบียนสื่อทั้งหมด: status = ready (มีไฟล์แล้ว) หรือ pending (รอเพิ่มไฟล์) — แอปตรวจไฟล์จริงซ้ำทุกครั้งที่เปิด ถ้าวางไฟล์ตาม src แล้ว แอปจะใช้ทันทีแม้ยังไม่แก้ status (แต่ควรแก้เป็น ready ด้วย) ห้ามใส่ status ready ให้ไฟล์ที่ยังไม่มี",
+ "items": [
+  {
+   "id": "brand-logo",
+   "type": "image",
+   "title": "โลโก้ BLOCK WORLD (ตัดจากกระดานกลาง)",
+   "src": "media/brand/logo.jpg",
+   "status": "ready",
+   "usedBy": [
+    "หน้าแรก"
+   ],
+   "source": "ไฟล์แนบ: 2.กระดานกลาง.pdf (ฉบับล่าสุด ส่งเพิ่ม 15 ธ.ค. 2569)",
+   "note": "ตัดจากภาพกระดานต้นฉบับโดยไม่แก้ไขลาย หากมีไฟล์โลโก้ต้นฉบับพื้นโปร่ง ให้วางทับไฟล์นี้ชื่อเดิม"
+  },
+  {
+   "id": "brand-board",
+   "type": "image",
+   "title": "ภาพกระดานกลาง (พื้นหลังหน้าแรก)",
+   "src": "media/brand/board.jpg",
+   "status": "ready",
+   "usedBy": [
+    "หน้าแรก"
+   ],
+   "source": "ไฟล์แนบ: 2.กระดานกลาง.pdf (ฉบับล่าสุด ส่งเพิ่ม 15 ธ.ค. 2569)",
+   "note": ""
+  },
+  {
+   "id": "char-explorer",
+   "type": "image",
+   "title": "ตัวละครนักสำรวจโลก",
+   "src": "media/brand/explorer.png",
+   "status": "ready",
+   "usedBy": [
+    "หน้าแรก",
+    "แผงด่าน"
+   ],
+   "source": "Drive: Prototype/ตัวเดิน.pdf",
+   "note": ""
+  },
+  {
+   "id": "char-cat",
+   "type": "image",
+   "title": "แมวสีส้ม",
+   "src": "media/brand/cat.jpg",
+   "status": "ready",
+   "usedBy": [
+    "แผงด่าน"
+   ],
+   "source": "ไฟล์แนบ: 2.กระดานกลาง.pdf (ฉบับล่าสุด ส่งเพิ่ม 15 ธ.ค. 2569)",
+   "note": ""
+  },
+  {
+   "id": "char-dog",
+   "type": "image",
+   "title": "สุนัขสีน้ำตาล",
+   "src": "media/brand/dog.jpg",
+   "status": "ready",
+   "usedBy": [
+    "แผงด่าน"
+   ],
+   "source": "ไฟล์แนบ: 2.กระดานกลาง.pdf (ฉบับล่าสุด ส่งเพิ่ม 15 ธ.ค. 2569)",
+   "note": ""
+  },
+  {
+   "id": "cards-original",
+   "type": "image",
+   "title": "ภาพการ์ดคำต้นฉบับ 98 ใบ (กรรม คำขยาย 5 ชนิด การ์ดภารกิจ)",
+   "src": "media/cards/",
+   "status": "ready",
+   "usedBy": [
+    "ทุกด่าน"
+   ],
+   "source": "Drive: Prototype/3.3, 4.1–4.5, 6, 7 (.pdf)",
+   "note": "รายการคำ–ไฟล์อยู่ใน config/cards.json"
+  },
+  {
+   "id": "cards-subject",
+   "type": "image",
+   "title": "ภาพการ์ดคำนาม/ประธาน (3.1 การ์ดคำนาม.pdf)",
+   "src": "media/cards/subject-*.jpg",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 1",
+    "ด่าน 3"
+   ],
+   "source": "Drive: Prototype/3.1 การ์ดคำนาม.pdf",
+   "note": "ไฟล์ต้นฉบับใหญ่เกิน 10 MB ดึงผ่านระบบไม่ได้ ระหว่างนี้แสดงการ์ดข้อความสีฟ้า ○ ชั่วคราว — ส่งออกภาพการ์ดเป็น JPG/PNG แล้วเพิ่มใน config/cards.json"
+  },
+  {
+   "id": "cards-verb",
+   "type": "image",
+   "title": "ภาพการ์ดคำกริยา (3.2 การ์ดคำกริยา.pdf)",
+   "src": "media/cards/verb-*.jpg",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 1",
+    "ด่าน 3"
+   ],
+   "source": "Drive: Prototype/3.2 การ์ดคำกริยา.pdf",
+   "note": "ไฟล์ต้นฉบับใหญ่เกิน 10 MB ระหว่างนี้แสดงการ์ดข้อความสีแดง △ ชั่วคราว"
+  },
+  {
+   "id": "model-stage1",
+   "type": "model",
+   "title": "โมเดล 3 มิติ ด่านที่ 1 ย่านบ้าน (แม่ทำอาหาร แมวแอบกินปลาบนโต๊ะ)",
+   "src": "media/models/stage1.glb",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 1"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ระหว่างรอ ระบบแสดงฉากบล็อก 3 มิติที่สร้างด้วยโค้ด (js/three/scenes) — เมื่อวางไฟล์ .glb ชื่อนี้ ระบบจะใช้โมเดลแทนอัตโนมัติ"
+  },
+  {
+   "id": "audio-stage1",
+   "type": "audio",
+   "title": "เสียงบรรยายสถานการณ์ ด่านที่ 1",
+   "src": "media/audio/stage1-narration.mp3",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 1"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ระหว่างรอ ใช้เสียงอ่านภาษาไทยของเครื่อง (ถ้ามี) และแสดงข้อความบรรยายเสมอ"
+  },
+  {
+   "id": "img-situation-stage1",
+   "type": "image",
+   "title": "บัตรสถานการณ์ปัญหา ด่านที่ 1",
+   "src": "media/situation/stage1.jpg",
+   "status": "ready",
+   "usedBy": [
+    "ด่าน 1",
+    "AR"
+   ],
+   "source": "ไฟล์แนบ: 1.การ์ดสถานการณ์.pdf (ฉบับล่าสุด ส่งเพิ่ม 15 ธ.ค. 2569) — ภาพที่ฝังในไฟล์ ดึงออกมาโดยไม่แก้ไข",
+   "note": "แสดงในฉาก AR ลอยเหนือ Marker และในแท็บสถานการณ์ปัญหา"
+  },
+  {
+   "id": "video-stage1",
+   "type": "video",
+   "title": "วิดีโอประกอบ ด่านที่ 1",
+   "src": "media/video/stage1.mp4",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 1"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": ""
+  },
+  {
+   "id": "anim-stage1",
+   "type": "animation",
+   "title": "ภาพเคลื่อนไหวประกอบ ด่านที่ 1 (GIF/WebP/WebM)",
+   "src": "media/animations/stage1.webp",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 1"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ภาพเคลื่อนไหวในฉาก AR สร้างด้วยโค้ดและพร้อมใช้แล้ว ไฟล์นี้เป็นสื่อเสริมในแผง 2 มิติ"
+  },
+  {
+   "id": "model-stage2",
+   "type": "model",
+   "title": "โมเดล 3 มิติ ด่านที่ 2 ย่านสวน (สุนัขวิ่งไล่แมว)",
+   "src": "media/models/stage2.glb",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 2"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ระหว่างรอ ระบบแสดงฉากบล็อก 3 มิติที่สร้างด้วยโค้ด (js/three/scenes) — เมื่อวางไฟล์ .glb ชื่อนี้ ระบบจะใช้โมเดลแทนอัตโนมัติ"
+  },
+  {
+   "id": "audio-stage2",
+   "type": "audio",
+   "title": "เสียงบรรยายสถานการณ์ ด่านที่ 2",
+   "src": "media/audio/stage2-narration.mp3",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 2"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ระหว่างรอ ใช้เสียงอ่านภาษาไทยของเครื่อง (ถ้ามี) และแสดงข้อความบรรยายเสมอ"
+  },
+  {
+   "id": "img-situation-stage2",
+   "type": "image",
+   "title": "บัตรสถานการณ์ปัญหา ด่านที่ 2",
+   "src": "media/situation/stage2.jpg",
+   "status": "ready",
+   "usedBy": [
+    "ด่าน 2",
+    "AR"
+   ],
+   "source": "ไฟล์แนบ: 1.การ์ดสถานการณ์.pdf (ฉบับล่าสุด ส่งเพิ่ม 15 ธ.ค. 2569) — ภาพที่ฝังในไฟล์ ดึงออกมาโดยไม่แก้ไข",
+   "note": "แสดงในฉาก AR ลอยเหนือ Marker และในแท็บสถานการณ์ปัญหา"
+  },
+  {
+   "id": "video-stage2",
+   "type": "video",
+   "title": "วิดีโอประกอบ ด่านที่ 2",
+   "src": "media/video/stage2.mp4",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 2"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": ""
+  },
+  {
+   "id": "anim-stage2",
+   "type": "animation",
+   "title": "ภาพเคลื่อนไหวประกอบ ด่านที่ 2 (GIF/WebP/WebM)",
+   "src": "media/animations/stage2.webp",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 2"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ภาพเคลื่อนไหวในฉาก AR สร้างด้วยโค้ดและพร้อมใช้แล้ว ไฟล์นี้เป็นสื่อเสริมในแผง 2 มิติ"
+  },
+  {
+   "id": "model-stage3",
+   "type": "model",
+   "title": "โมเดล 3 มิติ ด่านที่ 3 ย่านศูนย์ชุมชน (ศูนย์ชุมชนและหอคอยการคิดสร้างสรรค์)",
+   "src": "media/models/stage3.glb",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 3"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ระหว่างรอ ระบบแสดงฉากบล็อก 3 มิติที่สร้างด้วยโค้ด (js/three/scenes) — เมื่อวางไฟล์ .glb ชื่อนี้ ระบบจะใช้โมเดลแทนอัตโนมัติ"
+  },
+  {
+   "id": "audio-stage3",
+   "type": "audio",
+   "title": "เสียงบรรยายสถานการณ์ ด่านที่ 3",
+   "src": "media/audio/stage3-narration.mp3",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 3"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ระหว่างรอ ใช้เสียงอ่านภาษาไทยของเครื่อง (ถ้ามี) และแสดงข้อความบรรยายเสมอ"
+  },
+  {
+   "id": "img-situation-stage3",
+   "type": "image",
+   "title": "บัตรสถานการณ์ปัญหา ด่านที่ 3",
+   "src": "media/situation/stage3.jpg",
+   "status": "ready",
+   "usedBy": [
+    "ด่าน 3",
+    "AR"
+   ],
+   "source": "ไฟล์แนบ: 1.การ์ดสถานการณ์.pdf (ฉบับล่าสุด ส่งเพิ่ม 15 ธ.ค. 2569) — ภาพที่ฝังในไฟล์ ดึงออกมาโดยไม่แก้ไข",
+   "note": "แสดงในฉาก AR ลอยเหนือ Marker และในแท็บสถานการณ์ปัญหา"
+  },
+  {
+   "id": "video-stage3",
+   "type": "video",
+   "title": "วิดีโอประกอบ ด่านที่ 3",
+   "src": "media/video/stage3.mp4",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 3"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": ""
+  },
+  {
+   "id": "anim-stage3",
+   "type": "animation",
+   "title": "ภาพเคลื่อนไหวประกอบ ด่านที่ 3 (GIF/WebP/WebM)",
+   "src": "media/animations/stage3.webp",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 3"
+   ],
+   "source": "ยังไม่มีไฟล์",
+   "note": "ภาพเคลื่อนไหวในฉาก AR สร้างด้วยโค้ดและพร้อมใช้แล้ว ไฟล์นี้เป็นสื่อเสริมในแผง 2 มิติ"
+  },
+  {
+   "id": "pdf-learning-resource",
+   "type": "pdf",
+   "title": "เอกสารแหล่งเรียนรู้ เรื่องการแต่งประโยค (L01–L07)",
+   "src": "media/pdf/learning-resource.pdf",
+   "status": "pending",
+   "usedBy": [
+    "แหล่งเรียนรู้"
+   ],
+   "source": "Drive: Prototype/แหล่งเรียนรู้.pdf",
+   "note": "เนื้อหา L01–L07 แสดงในแอปแล้ว (ถอดจาก PDF) แต่ตัวไฟล์ PDF ใหญ่เกิน 10 MB ดึงผ่านระบบไม่ได้ — คัดลอกไฟล์มาวางชื่อนี้"
+  },
+  {
+   "id": "pdf-key-stage1",
+   "type": "pdf",
+   "title": "สมุดแนวทางการตอบภารกิจ KEY FOR MISSION ด่านที่ 1",
+   "src": "media/pdf/key-for-mission-stage1.pdf",
+   "status": "pending",
+   "usedBy": [
+    "สมุดแนวทางการตอบภารกิจ"
+   ],
+   "source": "ยังไม่มีไฟล์ (ไม่พบใน Drive)",
+   "note": ""
+  },
+  {
+   "id": "pdf-key-stage2",
+   "type": "pdf",
+   "title": "สมุดแนวทางการตอบภารกิจ KEY FOR MISSION ด่านที่ 2",
+   "src": "media/pdf/key-for-mission-stage2.pdf",
+   "status": "pending",
+   "usedBy": [
+    "สมุดแนวทางการตอบภารกิจ"
+   ],
+   "source": "ยังไม่มีไฟล์ (ไม่พบใน Drive)",
+   "note": ""
+  },
+  {
+   "id": "pdf-key-stage3",
+   "type": "pdf",
+   "title": "สมุดแนวทางการตอบภารกิจ KEY FOR MISSION ด่านที่ 3",
+   "src": "media/pdf/key-for-mission-stage3.pdf",
+   "status": "pending",
+   "usedBy": [
+    "สมุดแนวทางการตอบภารกิจ"
+   ],
+   "source": "ยังไม่มีไฟล์ (ไม่พบใน Drive)",
+   "note": ""
+  },
+  {
+   "id": "situation-back",
+   "type": "image",
+   "title": "ด้านหลังบัตรสถานการณ์ปัญหา",
+   "src": "media/situation/back.jpg",
+   "status": "ready",
+   "usedBy": [
+    "AR",
+    "แอป"
+   ],
+   "source": "1.การ์ดสถานการณ์.pdf (ฉบับล่าสุด ส่งเพิ่ม 15 ธ.ค. 2569)",
+   "note": ""
+  },
+  {
+   "id": "coins-mission",
+   "type": "image-set",
+   "title": "เหรียญพิชิตภารกิจ 13 แบบ (ด่าน 1: 3, ด่าน 2: 7, ด่าน 3: 3)",
+   "src": "media/coins/",
+   "status": "ready",
+   "usedBy": [
+    "AR",
+    "แอป"
+   ],
+   "source": "ไฟล์แนบ: 4.เหรียญภารกิจด่าน.pdf",
+   "note": "ภาพที่ฝังในไฟล์ ดึงออกมาและตัดขอบวงกลมเท่านั้น ไม่แก้ไขลาย"
+  },
+  {
+   "id": "token-round",
+   "type": "image",
+   "title": "โทเคนคะแนนรอบเมือง +50",
+   "src": "media/tokens/round-50.png",
+   "status": "ready",
+   "usedBy": [
+    "AR",
+    "แอป"
+   ],
+   "source": "ไฟล์แนบ: 5.เหรียญรอบเมือง.pdf",
+   "note": "ภาพที่ฝังในไฟล์ ดึงออกมาและตัดขอบวงกลมเท่านั้น ไม่แก้ไขลาย"
+  },
+  {
+   "id": "tokens-opinion",
+   "type": "image-set",
+   "title": "โทเคนแสดงความคิดเห็น (เห็นด้วย / ไม่เห็นด้วย / ว้าว)",
+   "src": "media/tokens/",
+   "status": "ready",
+   "usedBy": [
+    "AR",
+    "แอป"
+   ],
+   "source": "ไฟล์แนบ: 6.โทเคนแสดงความคิดเห็น.pdf",
+   "note": "ภาพที่ฝังในไฟล์ ดึงออกมาและตัดขอบวงกลมเท่านั้น ไม่แก้ไขลาย"
+  },
+  {
+   "id": "cards-ext-latest",
+   "type": "image-set",
+   "title": "ภาพการ์ดคำขยาย (สีเหลือง) ฉบับล่าสุด",
+   "src": "media/cards/",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 2",
+    "AR"
+   ],
+   "source": "ยังไม่มีไฟล์ฉบับล่าสุด",
+   "note": "ระหว่างรอ: ระบบวาดการ์ดคำขยายสีเหลืองตามกระดานกลางฉบับล่าสุด (ภาพ ext-*.jpg เดิมเป็นฉบับก่อนที่ใช้สีต่างกัน) — เมื่อได้ภาพใหม่ วางทับไฟล์ ext-*.jpg แล้วตั้ง useOldImages เป็น true ใน config/cards.json"
+  },
+  {
+   "id": "cards-mission-latest",
+   "type": "image-set",
+   "title": "ภาพการ์ดภารกิจขยายประโยค (แดง) / เปลี่ยนประโยค (ดำ) ฉบับล่าสุด",
+   "src": "media/cards/",
+   "status": "pending",
+   "usedBy": [
+    "ด่าน 2",
+    "AR"
+   ],
+   "source": "ยังไม่มีไฟล์ฉบับล่าสุด",
+   "note": "ระหว่างรอ: เมนูภารกิจใช้ภาพเหรียญพิชิตภารกิจแทน"
+  }
+ ]
+}

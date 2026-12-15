@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3aa0ff">
+  <meta name="description" content="WebAR ประกอบบอร์ดเกม BLOCK WORLD สร้างเมือง สร้างประโยค เรื่องการแต่งประโยค ภาษาไทย ป.3">
+  <title>BLOCK WORLD สร้างเมือง สร้างประโยค — WebAR</title>
+  <link rel="icon" href="media/brand/explorer.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" aria-live="polite">
+    <div class="boot">
+      <img src="media/brand/logo.jpg" alt="BLOCK WORLD สร้างเมือง สร้างประโยค" class="boot-logo">
+      <p>กำลังเปิด…</p>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>
+    <p style="font:20px sans-serif;padding:24px">กรุณาเปิดใช้งาน JavaScript ในเบราว์เซอร์ เพื่อใช้ WebAR นี้</p>
+  </noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

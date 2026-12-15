@@ -1,0 +1,51 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<title>AR Marker BLOCK WORLD — พิมพ์ขนาดจริง</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Mitr', sans-serif; color: #1d2340; }
+  .page { width: 190mm; height: 277mm; page-break-after: always; position: relative; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 13pt; margin: 0 0 1mm; }
+  .note { font-size: 8.5pt; line-height: 1.4; margin: 0 0 2mm; font-family: 'Sarabun', sans-serif; }
+  .note b { font-family: 'Mitr', sans-serif; font-weight: 500; }
+  .grid { display: flex; flex-wrap: wrap; gap: 3mm 10mm; }
+  .cell { display: flex; align-items: center; gap: 6mm; width: 190mm; }
+  .grid.small .cell { width: 88mm; flex-direction: column; gap: 1mm; }
+  /* กรอบตัด = ขนาดรูปภาพ 8 ซม. (ขอบขาว 1 ซม. + กรอบดำ 6 ซม.) */
+  .cut { width: 80mm; height: 80mm; outline: 0.3mm dashed #9aa; flex: none; }
+  .mk { width: 80mm; height: 80mm; display: block; image-rendering: pixelated; }
+  .lab b { display: block; font-size: 15pt; font-weight: 500; }
+  .lab span { display: block; font-size: 11pt; }
+  .lab small { display: block; font-size: 8pt; color: #667; margin-top: 2mm; }
+  .grid.small .lab { text-align: center; }
+  .ruler { position: absolute; top: 0; right: 0; font-size: 8pt; text-align: right; }
+  .ruler i { display: block; width: 50mm; height: 3mm; border: 0.3mm solid #000; border-top: none; margin-top: 1mm; }
+</style></head><body>
+<section class="page">
+  <h1>AR Marker — BLOCK WORLD สร้างเมือง สร้างประโยค</h1>
+  <p class="note"><b>พิมพ์ขนาดจริง 100%</b> (เลือก “ขนาดจริง / Actual size” ห้ามเลือก “พอดีหน้า / Fit”) แล้ววัดว่า<b>กรอบดำยาวด้านละ 6 ซม.</b> และเส้นทดสอบด้านล่างยาว 5 ซม.<br>
+  ตัดตามเส้นประ ให้เหลือ<b>ขอบขาวรอบกรอบดำ 1 ซม.</b> (ขอบขาวช่วยให้กล้องเห็นกรอบ) · ใช้กระดาษด้าน ไม่เคลือบมัน เพื่อลดแสงสะท้อน · ติดบนบอร์ดให้เรียบ ไม่โค้งงอ · ห้ามวาดหรือเขียนทับในกรอบดำ · ใช้หลายทีมพร้อมกันได้ (พิมพ์หน้านี้ซ้ำตามจำนวนทีม)</p>
+  <div class="grid">
+  <div class="cell big">
+    <div class="cut">
+      <img class="mk" src="../png/stage1.png" alt="ด่านที่ 1 ย่านบ้าน">
+    </div>
+    <div class="lab"><b>ด่านที่ 1 ย่านบ้าน</b><span>การสร้างประโยค</span><small>ไฟล์ตรวจจับ: markers/patt/stage1.patt</small></div>
+  </div>
+  <div class="cell big">
+    <div class="cut">
+      <img class="mk" src="../png/stage2.png" alt="ด่านที่ 2 ย่านสวน">
+    </div>
+    <div class="lab"><b>ด่านที่ 2 ย่านสวน</b><span>การขยายและเปลี่ยนรูปประโยค</span><small>ไฟล์ตรวจจับ: markers/patt/stage2.patt</small></div>
+  </div>
+  <div class="cell big">
+    <div class="cut">
+      <img class="mk" src="../png/stage3.png" alt="ด่านที่ 3 ย่านศูนย์ชุมชน">
+    </div>
+    <div class="lab"><b>ด่านที่ 3 ย่านศูนย์ชุมชน</b><span>การสร้างประโยคใหม่</span><small>ไฟล์ตรวจจับ: markers/patt/stage3.patt</small></div>
+  </div></div>
+  <div class="ruler">เส้นทดสอบ 5 ซม.<i></i></div>
+</section>
+</body></html>
