@@ -1,0 +1,92 @@
+{
+ "_อธิบาย": "ไฟล์ตั้งค่าหลัก: เชื่อม AR Marker แต่ละอันกับด่านและสื่อ แก้ไขไฟล์นี้ได้โดยไม่ต้องแก้โค้ด (ต้องเป็น JSON ที่ถูกต้อง — ตรวจด้วย node tools/check-media.mjs) ชื่อสื่อในช่อง media อ้างถึง id ในไฟล์ config/media.json",
+ "appTitle": "BLOCK WORLD สร้างเมือง สร้างประโยค",
+ "subtitle": "WebAR ประกอบบอร์ดเกม เรื่องการแต่งประโยค ภาษาไทย ป.3",
+ "ar": {
+  "cameraParameters": "vendor/arjs/data/camera_para.dat",
+  "patternRatio": 0.5,
+  "detectionMode": "mono",
+  "sourceWidth": 640,
+  "sourceHeight": 480,
+  "maxDetectionRate": 30,
+  "markerLostDelayMs": 700,
+  "notFoundHintSeconds": 8,
+  "modelScale": 1,
+  "sceneScale": 0.8,
+  "_sceneScale": "ขนาดฉาก 3 มิติเทียบกับ Marker (1 = กว้างประมาณ 2 เท่าของ Marker)"
+ },
+ "markers": [
+  {
+   "id": "stage1",
+   "type": "pattern",
+   "patternUrl": "markers/patt/stage1.patt",
+   "printImage": "markers/png/stage1.png",
+   "title": "ด่านที่ 1 ย่านบ้าน",
+   "topic": "การสร้างประโยค",
+   "stage": "stage1"
+  },
+  {
+   "id": "stage2",
+   "type": "pattern",
+   "patternUrl": "markers/patt/stage2.patt",
+   "printImage": "markers/png/stage2.png",
+   "title": "ด่านที่ 2 ย่านสวน",
+   "topic": "การขยายและเปลี่ยนรูปประโยค",
+   "stage": "stage2"
+  },
+  {
+   "id": "stage3",
+   "type": "pattern",
+   "patternUrl": "markers/patt/stage3.patt",
+   "printImage": "markers/png/stage3.png",
+   "title": "ด่านที่ 3 ย่านศูนย์ชุมชน",
+   "topic": "การสร้างประโยคใหม่",
+   "stage": "stage3"
+  }
+ ],
+ "stages": {
+  "stage1": {
+   "scene": "home",
+   "media": {
+    "model": "model-stage1",
+    "narration": "audio-stage1",
+    "situationImage": "img-situation-stage1",
+    "video": "video-stage1",
+    "animation": "anim-stage1"
+   }
+  },
+  "stage2": {
+   "scene": "garden",
+   "media": {
+    "model": "model-stage2",
+    "narration": "audio-stage2",
+    "situationImage": "img-situation-stage2",
+    "video": "video-stage2",
+    "animation": "anim-stage2"
+   }
+  },
+  "stage3": {
+   "scene": "community",
+   "media": {
+    "model": "model-stage3",
+    "narration": "audio-stage3",
+    "situationImage": "img-situation-stage3",
+    "video": "video-stage3",
+    "animation": "anim-stage3"
+   }
+  }
+ },
+ "documents": {
+  "learningResource": "pdf-learning-resource",
+  "keyForMission": [
+   "pdf-key-stage1",
+   "pdf-key-stage2",
+   "pdf-key-stage3"
+  ]
+ },
+ "sound": {
+  "defaultOn": true,
+  "useDeviceVoiceWhenNoMp3": true,
+  "voiceLang": "th-TH"
+ }
+}

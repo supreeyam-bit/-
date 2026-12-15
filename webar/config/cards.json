@@ -1,0 +1,635 @@
+{
+ "_อธิบาย": "รายการการ์ดคำ: word = คำบนการ์ด, kind = ชนิด (ดู kinds), file = ภาพการ์ดต้นฉบับ (null = ยังไม่มีภาพ ระบบจะวาดการ์ดข้อความชั่วคราวตามสีและสัญลักษณ์ของชนิดนั้น) — ภาพการ์ดตัดจาก PDF ต้นฉบับใน Drive โฟลเดอร์ Prototype โดยไม่แก้ไขลาย",
+ "kinds": {
+  "subject": {
+   "label": "ประธาน",
+   "symbol": "○",
+   "color": "#2f8be6",
+   "ask": "ใคร / อะไร"
+  },
+  "verb": {
+   "label": "กริยา",
+   "symbol": "△",
+   "color": "#e5483c",
+   "ask": "ทำอะไร"
+  },
+  "object": {
+   "label": "กรรม",
+   "symbol": "□",
+   "color": "#2e9d4e",
+   "ask": "สิ่งที่ถูกกระทำ"
+  },
+  "ext-subject": {
+   "label": "ขยายประธาน",
+   "symbol": "○+",
+   "color": "#ffc928",
+   "ask": "ประธานเป็นอย่างไร",
+   "ink": "#3b2a00",
+   "useOldImages": false
+  },
+  "ext-verb": {
+   "label": "ขยายกริยา",
+   "symbol": "△+",
+   "color": "#ffc928",
+   "ask": "ทำอย่างไร",
+   "ink": "#3b2a00",
+   "useOldImages": false
+  },
+  "ext-object": {
+   "label": "ขยายกรรม",
+   "symbol": "□+",
+   "color": "#ffc928",
+   "ask": "กรรมเป็นอย่างไร",
+   "ink": "#3b2a00",
+   "useOldImages": false
+  },
+  "ext-time": {
+   "label": "เพิ่มเวลา",
+   "symbol": "🕒",
+   "color": "#ffc928",
+   "ask": "เมื่อไร",
+   "ink": "#3b2a00",
+   "useOldImages": false
+  },
+  "ext-place": {
+   "label": "เพิ่มสถานที่",
+   "symbol": "📍",
+   "color": "#ffc928",
+   "ask": "ที่ไหน",
+   "ink": "#3b2a00",
+   "useOldImages": false
+  },
+  "mission": {
+   "label": "การ์ดภารกิจขยายประโยค",
+   "symbol": "⚡",
+   "color": "#e5483c",
+   "ask": "",
+   "useOldImages": false
+  },
+  "mission-change": {
+   "label": "การ์ดภารกิจเปลี่ยนประโยค",
+   "symbol": "⚡",
+   "color": "#1f1f24",
+   "ask": "",
+   "useOldImages": false
+  }
+ },
+ "cards": [
+  {
+   "word": "ผัก",
+   "kind": "object",
+   "file": "media/cards/object-01.jpg"
+  },
+  {
+   "word": "แมว",
+   "kind": "object",
+   "file": "media/cards/object-02.jpg"
+  },
+  {
+   "word": "แครอต",
+   "kind": "object",
+   "file": "media/cards/object-03.jpg"
+  },
+  {
+   "word": "อาหาร",
+   "kind": "object",
+   "file": "media/cards/object-04.jpg"
+  },
+  {
+   "word": "กับข้าว",
+   "kind": "object",
+   "file": "media/cards/object-05.jpg"
+  },
+  {
+   "word": "ปลา",
+   "kind": "object",
+   "file": "media/cards/object-06.jpg"
+  },
+  {
+   "word": "ปลาทอด",
+   "kind": "object",
+   "file": "media/cards/object-07.jpg"
+  },
+  {
+   "word": "ลูกสุนัข",
+   "kind": "object",
+   "file": "media/cards/object-08.jpg"
+  },
+  {
+   "word": "เจ้าส้ม",
+   "kind": "object",
+   "file": "media/cards/object-09.jpg"
+  },
+  {
+   "word": "แว่นตา",
+   "kind": "object",
+   "file": "media/cards/object-10.jpg"
+  },
+  {
+   "word": "เสื้อ",
+   "kind": "object",
+   "file": "media/cards/object-11.jpg"
+  },
+  {
+   "word": "ผ้ากันเปื้อน",
+   "kind": "object",
+   "file": "media/cards/object-12.jpg"
+  },
+  {
+   "word": "ปลอกคอ",
+   "kind": "object",
+   "file": "media/cards/object-13.jpg"
+  },
+  {
+   "word": "แขน",
+   "kind": "object",
+   "file": "media/cards/object-14.jpg"
+  },
+  {
+   "word": "ลิ้น",
+   "kind": "object",
+   "file": "media/cards/object-15.jpg"
+  },
+  {
+   "word": "หาง",
+   "kind": "object",
+   "file": "media/cards/object-16.jpg"
+  },
+  {
+   "word": "โทรทัศน์",
+   "kind": "object",
+   "file": "media/cards/object-18.jpg"
+  },
+  {
+   "word": "มีด",
+   "kind": "object",
+   "file": "media/cards/object-19.jpg"
+  },
+  {
+   "word": "มะเขือเทศ",
+   "kind": "object",
+   "file": "media/cards/object-20.jpg"
+  },
+  {
+   "word": "กิ่ง",
+   "kind": "object",
+   "file": "media/cards/object-22.jpg"
+  },
+  {
+   "word": "เสาธง",
+   "kind": "object",
+   "file": "media/cards/object-23.jpg"
+  },
+  {
+   "word": "กับพ่อ",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-01.jpg"
+  },
+  {
+   "word": "กับแม่",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-02.jpg"
+  },
+  {
+   "word": "กับพี่สาว",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-03.jpg"
+  },
+  {
+   "word": "กับน้อง",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-04.jpg"
+  },
+  {
+   "word": "และลูกสุนัข",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-05.jpg"
+  },
+  {
+   "word": "ทั้งสองคน",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-06.jpg"
+  },
+  {
+   "word": "ทั้งสองตัว",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-07.jpg"
+  },
+  {
+   "word": "ตัวเล็ก",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-08.jpg"
+  },
+  {
+   "word": "สีส้ม",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-09.jpg"
+  },
+  {
+   "word": "สีน้ำตาล",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-10.jpg"
+  },
+  {
+   "word": "ที่สวมแว่นตา",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-11.jpg"
+  },
+  {
+   "word": "ที่ผูกโบ",
+   "kind": "ext-subject",
+   "file": "media/cards/ext-subject-12.jpg"
+  },
+  {
+   "word": "ช่วยกัน",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-01.jpg"
+  },
+  {
+   "word": "ด้วยกัน",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-02.jpg"
+  },
+  {
+   "word": "อย่างตั้งใจ",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-03.jpg"
+  },
+  {
+   "word": "อย่างระมัดระวัง",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-04.jpg"
+  },
+  {
+   "word": "เบา ๆ",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-05.jpg"
+  },
+  {
+   "word": "ช้า ๆ",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-06.jpg"
+  },
+  {
+   "word": "อย่างรวดเร็ว",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-07.jpg"
+  },
+  {
+   "word": "ทีละชิ้น",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-08.jpg"
+  },
+  {
+   "word": "ด้วยมือทั้งสองข้าง",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-09.jpg"
+  },
+  {
+   "word": "ด้วยมีด",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-10.jpg"
+  },
+  {
+   "word": "ไปข้างหน้า",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-11.jpg"
+  },
+  {
+   "word": "ขึ้นสูง",
+   "kind": "ext-verb",
+   "file": "media/cards/ext-verb-12.jpg"
+  },
+  {
+   "word": "ตัวเล็ก",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-01.jpg"
+  },
+  {
+   "word": "ตัวใหญ่",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-02.jpg"
+  },
+  {
+   "word": "ตัวโต",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-03.jpg"
+  },
+  {
+   "word": "สีส้ม",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-04.jpg"
+  },
+  {
+   "word": "สีเขียว",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-05.jpg"
+  },
+  {
+   "word": "สีแดง",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-06.jpg"
+  },
+  {
+   "word": "สีขาว",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-07.jpg"
+  },
+  {
+   "word": "หลากสี",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-08.jpg"
+  },
+  {
+   "word": "ด้ามยาว",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-09.jpg"
+  },
+  {
+   "word": "บานใหญ่",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-10.jpg"
+  },
+  {
+   "word": "ใบใหญ่",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-11.jpg"
+  },
+  {
+   "word": "ก้านยาว",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-12.jpg"
+  },
+  {
+   "word": "ที่หั่นเป็นแว่น",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-13.jpg"
+  },
+  {
+   "word": "สองตัว",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-14.jpg"
+  },
+  {
+   "word": "กองโต",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-15.jpg"
+  },
+  {
+   "word": "หนึ่งกำ",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-16.jpg"
+  },
+  {
+   "word": "สด",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-17.jpg"
+  },
+  {
+   "word": "หลายชนิด",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-18.jpg"
+  },
+  {
+   "word": "ของแม่",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-19.jpg"
+  },
+  {
+   "word": "ของคุณยาย",
+   "kind": "ext-object",
+   "file": "media/cards/ext-object-20.jpg"
+  },
+  {
+   "word": "ตอนเช้า",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-01.jpg"
+  },
+  {
+   "word": "ตอนสาย",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-02.jpg"
+  },
+  {
+   "word": "ตอนเที่ยง",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-03.jpg"
+  },
+  {
+   "word": "ตอนบ่าย",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-04.jpg"
+  },
+  {
+   "word": "ตอนเย็น",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-05.jpg"
+  },
+  {
+   "word": "วันนี้",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-06.jpg"
+  },
+  {
+   "word": "เมื่อสักครู่",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-07.jpg"
+  },
+  {
+   "word": "ก่อนกินข้าว",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-08.jpg"
+  },
+  {
+   "word": "ขณะเตรียมอาหาร",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-09.jpg"
+  },
+  {
+   "word": "ระหว่างดูโทรทัศน์",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-10.jpg"
+  },
+  {
+   "word": "หลังออกจากบ้าน",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-11.jpg"
+  },
+  {
+   "word": "เมื่อมาถึงโรงเรียน",
+   "kind": "ext-time",
+   "file": "media/cards/ext-time-12.jpg"
+  },
+  {
+   "word": "ในบ้าน",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-01.jpg"
+  },
+  {
+   "word": "ในห้องนั่งเล่น",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-02.jpg"
+  },
+  {
+   "word": "บนโซฟา",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-03.jpg"
+  },
+  {
+   "word": "ข้างโต๊ะ",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-04.jpg"
+  },
+  {
+   "word": "ในครัว",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-05.jpg"
+  },
+  {
+   "word": "บนเขียง",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-06.jpg"
+  },
+  {
+   "word": "ที่อ่างล้างผัก",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-07.jpg"
+  },
+  {
+   "word": "หน้าบ้าน",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-08.jpg"
+  },
+  {
+   "word": "ข้างประตู",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-09.jpg"
+  },
+  {
+   "word": "บนทางเดิน",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-10.jpg"
+  },
+  {
+   "word": "ระหว่างทางไปโรงเรียน",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-11.jpg"
+  },
+  {
+   "word": "หน้าโรงเรียน",
+   "kind": "ext-place",
+   "file": "media/cards/ext-place-12.jpg"
+  },
+  {
+   "word": "ขยายคำนาม",
+   "kind": "mission",
+   "file": "media/cards/mission-01.jpg"
+  },
+  {
+   "word": "ขยายกริยา",
+   "kind": "mission",
+   "file": "media/cards/mission-02.jpg"
+  },
+  {
+   "word": "ขยายกรรม",
+   "kind": "mission",
+   "file": "media/cards/mission-03.jpg"
+  },
+  {
+   "word": "เพิ่มเวลา",
+   "kind": "mission",
+   "file": "media/cards/mission-04.jpg"
+  },
+  {
+   "word": "เพิ่มสถานที่",
+   "kind": "mission",
+   "file": "media/cards/mission-05.jpg"
+  },
+  {
+   "word": "ประโยคคำสั่ง",
+   "kind": "mission-change",
+   "file": "media/cards/mission-change-01.jpg"
+  },
+  {
+   "word": "ประโยคขอร้อง",
+   "kind": "mission-change",
+   "file": "media/cards/mission-change-02.jpg"
+  },
+  {
+   "word": "ประโยคปฏิเสธ",
+   "kind": "mission-change",
+   "file": "media/cards/mission-change-03.jpg"
+  },
+  {
+   "word": "ประโยคคำถาม",
+   "kind": "mission-change",
+   "file": "media/cards/mission-change-04.jpg"
+  },
+  {
+   "word": "แมว",
+   "kind": "subject",
+   "file": null
+  },
+  {
+   "word": "สุนัข",
+   "kind": "subject",
+   "file": null
+  },
+  {
+   "word": "น้อง",
+   "kind": "subject",
+   "file": null
+  },
+  {
+   "word": "แม่",
+   "kind": "subject",
+   "file": null
+  },
+  {
+   "word": "ฉัน",
+   "kind": "subject",
+   "file": null
+  },
+  {
+   "word": "กิน",
+   "kind": "verb",
+   "file": null
+  },
+  {
+   "word": "ไล่",
+   "kind": "verb",
+   "file": null
+  },
+  {
+   "word": "เห็น",
+   "kind": "verb",
+   "file": null
+  },
+  {
+   "word": "ทอด",
+   "kind": "verb",
+   "file": null
+  },
+  {
+   "word": "วิ่ง",
+   "kind": "verb",
+   "file": null
+  },
+  {
+   "word": "กระโดด",
+   "kind": "verb",
+   "file": null
+  },
+  {
+   "word": "สุนัข",
+   "kind": "object",
+   "file": null
+  },
+  {
+   "word": "น้อง",
+   "kind": "object",
+   "file": null
+  }
+ ],
+ "_อธิบาย_สี": "สีการ์ดยึดตาม 2.กระดานกลาง.pdf ฉบับล่าสุด (ส่งเพิ่ม 15 ธ.ค. 2569): ประธาน=ฟ้า กริยา=แดง กรรม=เขียว การ์ดคำขยาย=เหลือง การ์ดภารกิจขยายประโยค=แดง การ์ดภารกิจเปลี่ยนประโยค=ดำ — ภาพการ์ดขยาย/ภารกิจที่ตัดจากไฟล์ฉบับก่อนใช้สีต่างกัน จึงตั้ง useOldImages: false (ระบบวาดการ์ดตามสีฉบับล่าสุดแทน) เมื่อได้ภาพการ์ดฉบับใหม่ ให้แทนไฟล์ใน media/cards/ แล้วเปลี่ยนเป็น true"
+}
